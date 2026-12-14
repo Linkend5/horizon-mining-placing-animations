@@ -1,4 +1,6 @@
-use crate::motion::{ArmKind, Pose, Style, arm_angles, hand_pose, style, translation_about};
+use crate::motion::{
+    ArmKind, Pose, SWITCH, Style, arm_angles, entrance, hand_pose, style, translation_about,
+};
 
 const PI: f32 = std::f32::consts::PI;
 
@@ -55,9 +57,43 @@ fn a_push_goes_forward() {
 }
 
 #[test]
-fn an_item_being_equipped_turns_as_it_rises() {
-    close(hand_pose(Style::Push, 0.0, 1.0, 0.0, false).rotation[2], -90.0);
-    close(hand_pose(Style::Push, 0.0, 1.0, 0.0, true).rotation[2], 90.0);
+fn an_item_being_lowered_leaves_outwards() {
+    let (r, l) = (
+        hand_pose(Style::Push, 0.0, 1.0, 0.0, false),
+        hand_pose(Style::Push, 0.0, 1.0, 0.0, true),
+    );
+    assert!(r.offset[0] > 0.1 && r.rotation[2] < -20.0);
+    close(l.offset[0], -r.offset[0]);
+    close(l.rotation[2], -r.rotation[2]);
+}
+
+#[test]
+fn a_new_item_comes_from_below_and_outside() {
+    for left in [false, true] {
+        let side = if left { -1.0 } else { 1.0 };
+        let p = entrance(Style::Push, 0.0, left);
+        assert!(p.offset[0] * side > 0.25 && p.offset[1] < -0.1);
+    }
+}
+
+#[test]
+fn a_new_item_passes_its_place_and_settles() {
+    assert!(entrance(Style::Push, SWITCH * 0.6, false).offset[0] < -0.01);
+    for style in [Style::Push, Style::Strike] {
+        for since in [SWITCH, 5.0, f32::INFINITY] {
+            let p = entrance(style, since, false);
+            for i in 0..3 {
+                close(p.offset[i], 0.0);
+                close(p.rotation[i], 0.0);
+            }
+        }
+    }
+}
+
+#[test]
+fn tools_twist_more_than_blocks_and_blocks_hop() {
+    assert!(entrance(Style::Strike, 0.0, false).rotation[2] < entrance(Style::Push, 0.0, false).rotation[2] - 30.0);
+    assert!(entrance(Style::Push, SWITCH * 0.75, false).offset[1] > 0.03);
 }
 
 #[test]

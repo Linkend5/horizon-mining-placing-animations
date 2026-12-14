@@ -51,8 +51,37 @@ pub fn hand_pose(style: Style, swing: f32, equip: f32, seconds: f32, left: bool)
             rotation[0] -= 30.0 * k;
         }
     }
-    // A new item turns into place while it rises.
-    rotation[2] -= side * 90.0 * equip;
+    // A lowered item leaves outwards.
+    offset[0] += side * 0.2 * equip;
+    rotation[2] -= side * 35.0 * equip;
+    Pose { offset, rotation }
+}
+
+/// Seconds a newly held item takes to settle.
+pub const SWITCH: f32 = 0.35;
+
+/// What a new item adds `since` seconds after it was taken out: it comes from
+/// below and outside, passes its place a little and settles. Tools twist as if
+/// unsheathed; anything else gives a small hop as it lands.
+pub fn entrance(style: Style, since: f32, left: bool) -> Pose {
+    let side = if left { -1.0 } else { 1.0 };
+    let u = (since / SWITCH).clamp(0.0, 1.0);
+    // 1 to 0 with an overshoot ("ease out back").
+    const BACK: f32 = 1.70158;
+    let v = u - 1.0;
+    let rest = -((BACK + 1.0) * v * v * v + BACK * v * v);
+    let mut offset = [side * 0.35 * rest, -0.2 * rest, 0.0];
+    let mut rotation = [0.0; 3];
+    match style {
+        Style::Strike => {
+            rotation[1] = side * 40.0 * rest;
+            rotation[2] = -side * 75.0 * rest;
+        }
+        Style::Push => {
+            rotation[2] = -side * 25.0 * rest;
+            offset[1] += 0.07 * (((u - 0.5) / 0.5).max(0.0) * PI).sin();
+        }
+    }
     Pose { offset, rotation }
 }
 

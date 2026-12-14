@@ -53,6 +53,22 @@ fn name(stack: &ItemStack) -> &'static str {
 /// How the hand holding a fishing rod was last moved.
 static ROD: Mutex<Option<([f32; 3], [f32; 3])>> = Mutex::new(None);
 
+/// What each hand (main, off) holds, and the tick it was taken out.
+static HELD: Mutex<[(Option<ItemKey>, f64); 2]> =
+    Mutex::new([(None, f64::NEG_INFINITY), (None, f64::NEG_INFINITY)]);
+
+/// Seconds since the item in a hand last changed. The game also lowers an item
+/// after each attack, so its own equip value cannot tell a new item apart.
+fn since_change(off: bool, item: Option<ItemKey>, partial: f32) -> f32 {
+    let now = TICKS.load(Ordering::Relaxed) as f64 + f64::from(partial);
+    let mut held = HELD.lock().unwrap_or_else(PoisonError::into_inner);
+    let hand = &mut held[usize::from(off)];
+    if hand.0 != item {
+        *hand = (item, now);
+    }
+    ((now - hand.1) / 20.0) as f32
+}
+
 fn rod() -> MutexGuard<'static, Option<([f32; 3], [f32; 3])>> {
     ROD.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -106,19 +122,26 @@ pub fn placing() {
 pub fn render_hand(event: &mut RenderHandEvent<'_, '_>) {
     let render = &mut event.render;
     OWN_ENTITY.store(i64::from(render.player_entity_id), Ordering::Relaxed);
+    // The off hand is on the other side.
+    let left = matches!(render.hand, Hand::Off);
+    let since = since_change(left, render.stack.map(|s| s.item()), render.partial);
     // The empty arm keeps the game's own movement.
     let Some(stack) = render.stack else {
         return;
     };
-    // The off hand is on the other side.
-    let left = matches!(render.hand, Hand::Off);
-    let pose = motion::hand_pose(
-        motion::style(name(stack)),
+    let style = motion::style(name(stack));
+    let mut pose = motion::hand_pose(
+        style,
         render.swing,
         render.equip,
         seconds(render.partial),
         left,
     );
+    let entrance = motion::entrance(style, since, left);
+    for i in 0..3 {
+        pose.offset[i] += entrance.offset[i];
+        pose.rotation[i] += entrance.rotation[i];
+    }
     // Where the game holds an item, in front of the eye.
     let side = if left { -0.56 } else { 0.56 };
     let mut moved = motion::translation_about([side, -0.52, -0.72], &pose);
