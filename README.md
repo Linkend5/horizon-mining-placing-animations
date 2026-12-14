@@ -5,6 +5,10 @@
 
 ![estado](https://img.shields.io/badge/estado-en%20desarrollo-orange) ![Minecraft](https://img.shields.io/badge/Minecraft-26.3-brightgreen) ![Horizon](https://img.shields.io/badge/Horizon-mod%20nativo%20en%20Rust-blue) ![lado](https://img.shields.io/badge/solo%20cliente-visual-lightgrey) ![licencia](https://img.shields.io/badge/licencia-GPL--3.0-green)
 
+![Colocando y picando bloques con el mod](media/demo.gif)
+
+[Ver el clip completo (sin sonido)](https://github.com/Linkend5/horizon-mining-placing-animations/releases/download/v0.1.0/demo.mp4)
+
 > **En desarrollo.** Se puede jugar con él, pero habrá fallos y cosas sin pulir. Si ves uno, [cuéntalo](../../issues).
 
 ## Qué es
