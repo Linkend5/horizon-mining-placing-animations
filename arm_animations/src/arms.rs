@@ -1,4 +1,4 @@
-//! First-person hand and third-person arm animations (our own, not part of the port).
+//! First-person hand and third-person arm animations of the hands.
 use mod_api::*;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
@@ -17,9 +17,9 @@ static OWN_ENTITY: AtomicI64 = AtomicI64::new(-1);
 static POSES: OnceLock<[CustomArmPose; 3]> = OnceLock::new();
 
 const KINDS: [(ArmKind, &str); 3] = [
-    (ArmKind::Blade, "mining_and_placing_animations:blade"),
-    (ArmKind::Mine, "mining_and_placing_animations:mine"),
-    (ArmKind::Place, "mining_and_placing_animations:place"),
+    (ArmKind::Blade, "arm_animations:blade"),
+    (ArmKind::Mine, "arm_animations:mine"),
+    (ArmKind::Place, "arm_animations:place"),
 ];
 
 fn seconds(partial: f32) -> f32 {

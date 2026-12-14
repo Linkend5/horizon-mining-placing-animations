@@ -1,11 +1,11 @@
 id = "mining_and_placing_animations"
 name = "Mining & Placing Animations"
 version = "0.1.0"
-description = "Blocks shake while you mine them and grow into place when you set them down, with livelier hands and arms."
+description = "Blocks shake while you mine them and grow into place when you set them down."
 authors = ["Gaura (original)", "Linkend5 (Horizon port)"]
 license = "GPL-3.0"
 homepage = "https://modrinth.com/mod/mining_and_placing_animations"
-credits = "Block animations ported from Mining & Placing Animations 2.0.0 by Gaura; hand and arm animations by Linkend5."
+credits = "Block animations ported from Mining & Placing Animations 2.0.0 by Gaura."
 api = "0.2"
 side = "client"
 capabilities = ["registries"]
@@ -20,7 +20,6 @@ id = "game_side"
 file = "crates/horizon-client/src/game/world/world_update.rs"
 name = "mpa"
 source = "src/game_side.rs"
-
 
 [[native.mixin]]
 id = "arm_commit"
@@ -117,79 +116,4 @@ bindings = [
   { name = "stage", ty = "horizon_client::breaking::CrackSprite", value = "$arg3" },
   { name = "out", ty = "&mut Vec<horizon_client_render::render_geometry::Vertex>", value = "$arg4" },
   { name = "operation", ty = "impl FnOnce(&horizon_client::models::catalog::BakedModel, glam::Vec3, bool, horizon_client::breaking::CrackSprite, &mut Vec<horizon_client_render::render_geometry::Vertex>) -> ()", value = "$operation" },
-]
-
-[[native.module]]
-id = "held"
-file = "crates/horizon-client/src/game/interface/frame_geometry.rs"
-name = "aa"
-source = "src/held.rs"
-
-[[native.mixin]]
-id = "held_arm"
-target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
-kind = "AFTER_CALL"
-selector = "self.submit_item_world"
-result = "()"
-require = 1
-ordinal = 0
-helper = "src/mixins/held_arm.rs"
-bindings = [
-  { name = "game", ty = "&Game<'_>", value = "&*self" },
-  { name = "left", ty = "bool", value = "$local:left:0" },
-  { name = "inverse_height", ty = "f32", value = "$local:inverse_height:0" },
-  { name = "attack", ty = "f32", value = "$local:attack:0" },
-  { name = "using", ty = "bool", value = "$local:using:0" },
-  { name = "to_world", ty = "glam::Mat4", value = "$local:to_world:1" },
-  { name = "partial", ty = "f32", value = "$local:a:0" },
-  { name = "light", ty = "u32", value = "$local:packed:0" },
-  { name = "state", ty = "&horizon_client::item_render::ItemRenderState", value = "$local_ref:state:1" },
-  { name = "out", ty = "&mut Vec<horizon_client_render::render_geometry::Vertex>", value = "$local_mut:out:0" },
-  { name = "runs", ty = "&mut Vec<(u32, i32)>", value = "$local_mut:runs:0" },
-]
-
-[[native.mixin]]
-id = "line"
-target = "horizon_client::game::fishing::Game<'_>::fishing_line"
-kind = "OVERWRITE"
-fingerprint = "6417a9aa65a228eb06895950a7358c9d1e96254ed9e46fba085fde6ed4362e67"
-helper = "src/mixins/line.rs"
-bindings = [
-  { name = "game", ty = "&Game<'_>", value = "self" },
-  { name = "alpha", ty = "f64", value = "alpha" },
-  { name = "size", ty = "[u32; 2]", value = "size" },
-]
-
-[[native.mixin]]
-id = "empty_pose"
-target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
-kind = "MODIFY_ARG"
-selector = "self.first_person_arm"
-argument = 1
-require = 2
-ordinal = 0
-helper = "src/mixins/empty_pose.rs"
-bindings = [
-  { name = "value", ty = "glam::Mat4", value = "$value" },
-  { name = "left", ty = "bool", value = "$local:left:0" },
-  { name = "inverse_height", ty = "f32", value = "$local:inverse_height:0" },
-  { name = "attack", ty = "f32", value = "$local:attack:0" },
-]
-
-[[native.mixin]]
-id = "other_arm"
-target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
-kind = "BEFORE_CALL"
-selector = "self.first_person_arm"
-require = 2
-ordinal = 0
-helper = "src/mixins/other_arm.rs"
-bindings = [
-  { name = "game", ty = "&Game<'_>", value = "&*self" },
-  { name = "left", ty = "bool", value = "$local:left:0" },
-  { name = "to_world", ty = "glam::Mat4", value = "$local:to_world:1" },
-  { name = "partial", ty = "f32", value = "$local:a:0" },
-  { name = "light", ty = "u32", value = "$local:packed:0" },
-  { name = "out", ty = "&mut Vec<horizon_client_render::render_geometry::Vertex>", value = "$local_mut:out:0" },
-  { name = "runs", ty = "&mut Vec<(u32, i32)>", value = "$local_mut:runs:0" },
 ]

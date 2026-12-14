@@ -13,10 +13,12 @@
 
 ## Qué es
 
-Un mod para [Horizon](https://github.com/horizon-rust/horizon), Minecraft 26.3 reescrito en Rust. Tiene dos partes:
+Dos mods para [Horizon](https://github.com/horizon-rust/horizon), Minecraft 26.3 reescrito en Rust. Son independientes: puedes instalar uno, el otro o los dos.
 
-1. **Animaciones de bloques**: port no oficial de [Mining & Placing Animations](https://modrinth.com/mod/mining_and_placing_animations) de **Gaura**, reescrito en Rust.
-2. **Animaciones de manos y brazos**: propias de este proyecto.
+| Mod | Carpeta | Qué es |
+| --- | --- | --- |
+| **Mining & Placing Animations** | `mining_and_placing_animations/` | Animaciones de bloques: port no oficial del [mod](https://modrinth.com/mod/mining_and_placing_animations) de **Gaura**, reescrito en Rust |
+| **Arm Animations** | `arm_animations/` | Animaciones de manos y brazos, propias de este proyecto |
 
 ## Qué hace
 
@@ -25,8 +27,8 @@ Un mod para [Horizon](https://github.com/horizon-rust/horizon), Minecraft 26.3 r
 | Picar | El bloque se mueve mientras lo minas, con su contorno y sus grietas |
 | Colocar | El bloque aparece creciendo |
 | Todos los bloques | Puertas, camas, cofres, carteles, flores... |
-| Mano | El objeto flota, golpea, empuja y gira al cambiarlo |
-| Brazo | Se ve el brazo sujetando lo que llevas |
+| Mano | El objeto flota, golpea, empuja y entra desde el lado al cambiarlo |
+| Brazos | Los dos a la vista, sujetando lo que llevas |
 | Tercera persona | Posturas al picar, colocar y llevar espada |
 | Caña de pescar | El sedal sigue a la caña animada |
 
@@ -45,14 +47,13 @@ Es **solo visual**: no manda nada al servidor ni cambia el mundo. En Horizon los
 
 Necesitas Horizon en la versión **nightly del 6 de diciembre de 2026** (commit `11cd443`). Al ser un mod nativo, solo funciona en esa versión exacta.
 
-En el launcher: **Mods → Add from GitHub** y pega el enlace de este repositorio. O por terminal:
+En el launcher: **Mods → Add from GitHub**, pega el enlace de este repositorio y elige el mod. O por terminal:
 
 ```sh
-horizon-launcher mods add-github https://github.com/Linkend5/horizon-mining-placing-animations --trust-native-code
+horizon-launcher mods add-github https://github.com/Linkend5/horizon-mining-placing-animations --mod mining_and_placing_animations --trust-native-code
+horizon-launcher mods add-github https://github.com/Linkend5/horizon-mining-placing-animations --mod arm_animations --trust-native-code
 horizon-launcher native-build --trust-native-code
 ```
-
-También puedes descargar el archivo `.hmod` desde [Releases](../../releases).
 
 Los mods nativos se ejecutan con todos tus permisos. El código está aquí entero: léelo si quieres antes de instalar.
 
@@ -81,7 +82,7 @@ Limitaciones conocidas:
 
 ## Compilar
 
-El mod está en `mining_and_placing_animations/`. Las pruebas de la lógica:
+Las pruebas de la lógica de los dos mods:
 
 ```sh
 cargo test --manifest-path logic-tests/Cargo.toml

@@ -3,7 +3,7 @@
 use horizon_client::first_person::{ItemPose, item_pose};
 use horizon_client_render::render_geometry::Vertex;
 use glam::Vec3;
-use mod_mining_and_placing_animations::motion;
+use mod_arm_animations::motion;
 
 #[derive(Clone, Copy)]
 pub struct Hand {

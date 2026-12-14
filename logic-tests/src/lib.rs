@@ -11,7 +11,7 @@ mod library;
 #[cfg(test)]
 mod library_tests;
 
-#[path = "../../mining_and_placing_animations/src/motion.rs"]
+#[path = "../../arm_animations/src/motion.rs"]
 mod motion;
 #[cfg(test)]
 mod tests;

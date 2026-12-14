@@ -1,6 +1,6 @@
 // The game's `fishing_line` with one change: in first person the own line ends on
 // the tip of the animated rod.
-fn mpa_line(game: &Game<'_>, alpha: f64, size: [u32; 2]) -> Vec<Line> {
+fn aa_line(game: &Game<'_>, alpha: f64, size: [u32; 2]) -> Vec<Line> {
     let mut own = game
         .hook_position(alpha)
         .zip(game.rod_hand_position(alpha, size));
@@ -26,7 +26,7 @@ fn mpa_line(game: &Game<'_>, alpha: f64, size: [u32; 2]) -> Vec<Line> {
         let aspect = size[0] as f32 / size[1].max(1) as f32;
         // The field of view the game uses to place this point.
         let world = ((game.settings.fov as i32 as f32).to_radians() / 2.0).tan();
-        let [x, y, z] = mod_mining_and_placing_animations::arms::line_end(seen, aspect, world);
+        let [x, y, z] = mod_arm_animations::arms::line_end(seen, aspect, world);
         *end = eye + right * f64::from(x) + up * f64::from(y) - forward * f64::from(z);
     }
     let width = horizon_client::gfx::outline_width(size[0]);
