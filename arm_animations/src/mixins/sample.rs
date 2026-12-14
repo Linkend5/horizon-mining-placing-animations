@@ -6,6 +6,8 @@ fn aa_sample(game: &Game<'_>, alpha: f64) {
             (player.position.y - game.previous_position.y) as f32,
             (player.position.z - game.previous_position.z) as f32,
         ];
-        mod_arm_animations::arms::walked(alpha as f32, step);
+        let aloft = player.flying || player.fall_flying || player.swimming;
+        let on_ground = player.ground.on_ground;
+        mod_arm_animations::arms::walked(alpha as f32, step, on_ground, aloft);
     }
 }

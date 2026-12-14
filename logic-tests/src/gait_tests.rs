@@ -68,3 +68,25 @@ fn bare_fists_take_turns() {
     // With something in the other hand, the bare one does every punch.
     assert_eq!(punches.split(0.5, false), (0.5, 0.0));
 }
+
+#[test]
+fn flying_fast_keeps_the_arms_still_and_stopping_is_no_landing() {
+    let mut gait = Gait::default();
+    let mut t = 0.0;
+    for (speed, rise) in [(1.0, 0.0), (0.5, -0.6), (0.0, 0.0)] {
+        for _ in 0..60 {
+            t += 1.0 / 60.0;
+            gait.update_from(t, speed, rise, false, true);
+            assert_eq!(gait.sway(false), [0.0; 3]);
+        }
+    }
+}
+
+#[test]
+fn the_top_of_a_jump_is_not_a_step() {
+    let mut gait = Gait::default();
+    for i in 0..30 {
+        gait.update_from(i as f32 / 60.0, WALK, 0.0, false, false);
+        assert_eq!(gait.sway(false)[2], 0.0);
+    }
+}

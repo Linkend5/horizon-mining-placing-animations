@@ -53,6 +53,20 @@ impl Gait {
         self.rise = rise;
     }
 
+    /// Like `update`, knowing what the body stands on. Only the ground is
+    /// walked on; flying, swimming and gliding (`aloft`) move nothing.
+    pub fn update_from(
+        &mut self,
+        now: f32,
+        speed: f32,
+        rise: f32,
+        on_ground: bool,
+        aloft: bool,
+    ) {
+        let speed = if on_ground && !aloft { speed } else { 0.0 };
+        self.update(now, speed, if aloft { 0.0 } else { rise });
+    }
+
     /// What to add to a hand's place in view space.
     pub fn sway(&self, left: bool) -> [f32; 3] {
         let step = self.amount * (self.phase + if left { PI } else { 0.0 }).sin();

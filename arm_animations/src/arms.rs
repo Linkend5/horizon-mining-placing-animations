@@ -50,9 +50,9 @@ fn punches() -> MutexGuard<'static, Punches> {
 }
 
 /// The player moved `step` blocks in the current tick.
-pub fn walked(partial: f32, step: [f32; 3]) {
+pub fn walked(partial: f32, step: [f32; 3], on_ground: bool, aloft: bool) {
     let [x, y, z] = step;
-    gait().update(seconds(partial), x.hypot(z), y);
+    gait().update_from(seconds(partial), x.hypot(z), y, on_ground, aloft);
 }
 
 /// What the body's movement adds to a hand's place.
