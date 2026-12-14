@@ -1,6 +1,6 @@
 id = "arm_animations"
 name = "Arm Animations"
-version = "0.1.0"
+version = "0.2.0"
 description = "Both arms in view holding what you carry, with livelier hands and third-person poses."
 authors = ["Linkend5"]
 license = "GPL-3.0"

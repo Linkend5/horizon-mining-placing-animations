@@ -61,10 +61,12 @@ Los mods nativos se ejecutan con todos tus permisos. El código está aquí ente
 
 ## Estado actual
 
-Probado en el juego: la animación de picar y la de colocar en la mayoría de bloques.
+Probado en el juego: la animación de picar y la de colocar en la mayoría de bloques, el cambio de objeto, los brazos sujetando objetos, el balanceo al andar y comer.
 
 Falta probar a fondo:
 
+- Que los brazos se queden quietos al volar, nadar o planear
+- Los puñetazos alternos y el movimiento al aterrizar
 - Puertas, camas, cofres, carteles y estandartes
 - El contorno, las grietas y el sedal en movimiento
 - Jugar en un servidor

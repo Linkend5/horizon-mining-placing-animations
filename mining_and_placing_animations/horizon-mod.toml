@@ -1,6 +1,6 @@
 id = "mining_and_placing_animations"
 name = "Mining & Placing Animations"
-version = "0.1.0"
+version = "0.2.0"
 description = "Blocks shake while you mine them and grow into place when you set them down."
 authors = ["Gaura (original)", "Linkend5 (Horizon port)"]
 license = "GPL-3.0"
