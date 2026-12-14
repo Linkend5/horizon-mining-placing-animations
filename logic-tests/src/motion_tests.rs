@@ -1,5 +1,5 @@
 use crate::motion::{
-    ArmKind, Pose, SWITCH, Style, arm_angles, entrance, hand_pose, style, translation_about,
+    ArmKind, Pose, SWITCH, Style, arm_angles, entrance, grip, hand_pose, style, translation_about,
 };
 
 const PI: f32 = std::f32::consts::PI;
@@ -168,4 +168,25 @@ fn the_line_follows_a_raised_rod() {
     close(moved[2], -10.0);
     // 0.3 up at the tip's depth of 0.8, seen at the line's distance of 10.
     close(moved[1], 0.3 / (0.8 * hand) * 10.0 * world);
+}
+
+#[test]
+fn a_handled_item_is_held_by_its_handle() {
+    for item in ["minecraft:iron_sword", "minecraft:fishing_rod", "minecraft:stick", "minecraft:bow"] {
+        let p = grip(item, [-0.3, -0.1, -0.1], [0.3, 0.5, 0.1], false);
+        for (a, b) in p.iter().zip([0.05, -0.2, -0.07]) {
+            close(*a, b);
+        }
+    }
+}
+
+#[test]
+fn anything_else_is_held_from_under_its_middle() {
+    // A raised, thin shape: the fist goes up with it.
+    let (lo, hi) = ([-0.1, 0.05, -0.2], [0.3, 0.15, 0.0]);
+    let r = grip("minecraft:oak_trapdoor", lo, hi, false);
+    close(r[0], 0.13);
+    close(r[1], 0.08);
+    close(r[2], -0.1);
+    close(grip("minecraft:lantern", lo, hi, true)[0], 0.07);
 }

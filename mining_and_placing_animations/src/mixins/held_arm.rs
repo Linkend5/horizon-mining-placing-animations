@@ -9,6 +9,7 @@ fn aa_held_arm(
     to_world: glam::Mat4,
     partial: f32,
     light: u32,
+    state: &horizon_client::item_render::ItemRenderState,
     out: &mut Vec<horizon_client_render::render_geometry::Vertex>,
     runs: &mut Vec<(u32, i32)>,
 ) {
@@ -20,6 +21,18 @@ fn aa_held_arm(
             partial,
             light,
         };
-        crate::game::frame_geometry::aa::draw(game, hand, to_world, out, runs);
+        // The game's `stack` comes from a `let ... else`, which a mixin can't read.
+        let off = left != game.settings.main_hand_left;
+        let items = game.visible_hand_items();
+        let item = items[usize::from(off)].as_ref().map_or("", |s| &*s.item);
+        crate::game::frame_geometry::aa::draw(
+            game,
+            hand,
+            to_world,
+            item,
+            state.bounding_box(),
+            out,
+            runs,
+        );
     }
 }

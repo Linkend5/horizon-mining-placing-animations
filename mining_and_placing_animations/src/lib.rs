@@ -4,7 +4,7 @@ use mod_api::*;
 pub mod anim;
 pub mod arms;
 pub mod manager;
-mod motion;
+pub mod motion;
 pub mod rules;
 pub mod shared;
 

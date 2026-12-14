@@ -57,6 +57,25 @@ pub fn hand_pose(style: Style, swing: f32, equip: f32, seconds: f32, left: bool)
     Pose { offset, rotation }
 }
 
+/// Where the fist goes, in the space the game holds an item in, for an item
+/// that fills `lo` to `hi` there.
+pub fn grip(item: &str, lo: [f32; 3], hi: [f32; 3], left: bool) -> [f32; 3] {
+    let side = if left { -1.0 } else { 1.0 };
+    // Drawn with a handle towards the lower corner, which is where the fist
+    // goes. In other sprites that corner is empty.
+    const HANDLED: [&str; 8] = [
+        ":fishing_rod", ":stick", ":bone", "_rod", "_on_a_stick", ":bow", ":crossbow", ":trident",
+    ];
+    if style(item) == Style::Strike || HANDLED.iter().any(|end| item.ends_with(end)) {
+        return [side * 0.05, -0.2, -0.07];
+    }
+    [
+        (lo[0] + hi[0]) / 2.0 + side * 0.03,
+        lo[1] + 0.03,
+        (lo[2] + hi[2]) / 2.0,
+    ]
+}
+
 /// Seconds a newly held item takes to settle.
 pub const SWITCH: f32 = 0.35;
 
