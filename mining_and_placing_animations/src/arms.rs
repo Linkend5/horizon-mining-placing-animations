@@ -1,0 +1,170 @@
+//! First-person hand and third-person arm animations (our own, not part of the port).
+use mod_api::*;
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+
+use crate::motion::{self, ArmKind};
+
+/// Ticks a dig or a placement keeps its pose after it was last seen.
+const MINE_TICKS: u64 = 4;
+const PLACE_TICKS: u64 = 5;
+/// Held items sit higher and further than the game puts them, so that the
+/// hand holding them is on screen.
+const LIFT: [f32; 3] = [0.0, 0.3, -0.14];
+
+static TICKS: AtomicU64 = AtomicU64::new(0);
+static MINING_UNTIL: AtomicU64 = AtomicU64::new(0);
+static PLACING_UNTIL: AtomicU64 = AtomicU64::new(0);
+/// The window's own player, learnt from its first-person hand; -1 before that.
+static OWN_ENTITY: AtomicI64 = AtomicI64::new(-1);
+static POSES: OnceLock<[CustomArmPose; 3]> = OnceLock::new();
+
+const KINDS: [(ArmKind, &str); 3] = [
+    (ArmKind::Blade, "mining_and_placing_animations:blade"),
+    (ArmKind::Mine, "mining_and_placing_animations:mine"),
+    (ArmKind::Place, "mining_and_placing_animations:place"),
+];
+
+fn seconds(partial: f32) -> f32 {
+    // The clock wraps every ten minutes to keep its precision.
+    ((TICKS.load(Ordering::Relaxed) % 12_000) as f32 + partial) / 20.0
+}
+
+fn active(until: &AtomicU64) -> bool {
+    TICKS.load(Ordering::Relaxed) < until.load(Ordering::Relaxed)
+}
+
+fn keep(until: &AtomicU64, ticks: u64) {
+    until.store(TICKS.load(Ordering::Relaxed) + ticks, Ordering::Relaxed);
+}
+
+/// The tools, weapons, map and fishing rod, resolved at registration: the API gives no name
+/// from a stack's item.
+static TOOLS: OnceLock<Vec<(ItemKey, String)>> = OnceLock::new();
+
+/// The id of one of those; empty for anything else.
+fn name(stack: &ItemStack) -> &'static str {
+    TOOLS
+        .get()
+        .and_then(|tools| tools.iter().find(|(key, _)| *key == stack.item()))
+        .map_or("", |(_, id)| id)
+}
+
+/// How the hand holding a fishing rod was last moved.
+static ROD: Mutex<Option<([f32; 3], [f32; 3])>> = Mutex::new(None);
+
+fn rod() -> MutexGuard<'static, Option<([f32; 3], [f32; 3])>> {
+    ROD.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Where the own rod's line ends, given where the game would end it.
+pub fn line_end(end: [f32; 3], aspect: f32, world: f32) -> [f32; 3] {
+    match *rod() {
+        Some((translation, rotation)) => {
+            motion::follow_rod(end, translation, rotation, aspect, world)
+        }
+        None => end,
+    }
+}
+
+pub fn register(registrar: &mut dyn Registrar) {
+    let poses = KINDS.map(|(_, name)| registrar.register_arm_pose(name, false, false));
+    // A second registration would give the same poses.
+    let _ = POSES.set(poses);
+    const MATERIALS: [&str; 7] = [
+        "wooden", "stone", "copper", "iron", "golden", "diamond", "netherite",
+    ];
+    let mut ids = vec![
+        "minecraft:mace".to_string(),
+        "minecraft:filled_map".to_string(),
+        "minecraft:fishing_rod".to_string(),
+    ];
+    for material in MATERIALS {
+        for tool in ["sword", "pickaxe", "axe", "shovel", "hoe"] {
+            ids.push(format!("minecraft:{material}_{tool}"));
+        }
+    }
+    let _ = TOOLS.set(
+        ids.into_iter()
+            .map(|id| (registrar.item_key(&id), id))
+            .collect(),
+    );
+}
+
+pub fn tick() {
+    TICKS.fetch_add(1, Ordering::Relaxed);
+}
+
+pub fn mining() {
+    keep(&MINING_UNTIL, MINE_TICKS);
+}
+
+pub fn placing() {
+    keep(&PLACING_UNTIL, PLACE_TICKS);
+}
+
+pub fn render_hand(event: &mut RenderHandEvent<'_, '_>) {
+    let render = &mut event.render;
+    OWN_ENTITY.store(i64::from(render.player_entity_id), Ordering::Relaxed);
+    // The empty arm keeps the game's own movement.
+    let Some(stack) = render.stack else {
+        return;
+    };
+    // The off hand is on the other side.
+    let left = matches!(render.hand, Hand::Off);
+    let pose = motion::hand_pose(
+        motion::style(name(stack)),
+        render.swing,
+        render.equip,
+        seconds(render.partial),
+        left,
+    );
+    // Where the game holds an item, in front of the eye.
+    let side = if left { -0.56 } else { 0.56 };
+    let mut moved = motion::translation_about([side, -0.52, -0.72], &pose);
+    // A map fills the view where the game puts it.
+    if name(stack) != "minecraft:filled_map" {
+        moved = std::array::from_fn(|i| moved[i] + LIFT[i]);
+    }
+    for (axis, value) in moved.into_iter().enumerate() {
+        render.translation[axis] += value;
+        render.rotation[axis] += pose.rotation[axis];
+    }
+    if name(stack) == "minecraft:fishing_rod" {
+        *rod() = Some((render.translation, render.rotation));
+    }
+}
+
+pub fn get_arm_pose(event: &mut GetArmPoseEvent<'_>) -> Option<ArmPose> {
+    if !matches!(event.hand, Hand::Main) || event.humanoid.use_hand.is_some() {
+        return None;
+    }
+    let own = i64::from(event.entity_id) == OWN_ENTITY.load(Ordering::Relaxed);
+    let kind = if own && active(&MINING_UNTIL) {
+        ArmKind::Mine
+    } else if own && active(&PLACING_UNTIL) {
+        ArmKind::Place
+    } else if name(event.stack).ends_with("_sword") {
+        ArmKind::Blade
+    } else {
+        return None;
+    };
+    let index = KINDS.iter().position(|(k, _)| *k == kind)?;
+    Some(ArmPose::Custom(POSES.get()?[index]))
+}
+
+pub fn arm_pose_transform(event: &mut ArmPoseTransformEvent<'_>) {
+    let Some(kind) = POSES
+        .get()
+        .and_then(|poses| poses.iter().position(|p| *p == event.pose))
+        .map(|i| KINDS[i].0)
+    else {
+        return;
+    };
+    let angles = motion::arm_angles(kind, seconds(0.0), event.right_arm);
+    if event.right_arm {
+        event.angles.right = angles;
+    } else {
+        event.angles.left = angles;
+    }
+}

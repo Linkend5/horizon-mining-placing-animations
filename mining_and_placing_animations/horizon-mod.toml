@@ -1,0 +1,159 @@
+id = "mining_and_placing_animations"
+name = "Mining & Placing Animations"
+version = "0.1.0"
+description = "Blocks shake while you mine them and grow into place when you set them down, with livelier hands and arms."
+authors = ["Gaura (original)", "Linkend5 (Horizon port)"]
+license = "GPL-3.0"
+homepage = "https://modrinth.com/mod/mining_and_placing_animations"
+credits = "Block animations ported from Mining & Placing Animations 2.0.0 by Gaura; hand and arm animations by Linkend5."
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "11cd4438f756aa5ed1fb90802dfde0cf7a9e38be"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+[[native.module]]
+id = "game_side"
+file = "crates/horizon-client/src/game/world/world_update.rs"
+name = "mpa"
+source = "src/game_side.rs"
+
+
+[[native.mixin]]
+id = "arm_commit"
+target = "horizon_client::game::commands::pregen::Game<'_>::tick_pregen"
+kind = "HEAD"
+helper = "src/mixins/arm_commit.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "hide_commit"
+target = "horizon_client::game::native_chunk_save::Game<'_>::native_proto_snapshots"
+kind = "HEAD"
+helper = "src/mixins/hide_commit.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "show_commit"
+target = "horizon_client::game::world_update::Game<'_>::clean_loaded_stacks"
+kind = "HEAD"
+helper = "src/mixins/show_commit.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "hide_immediate"
+target = "horizon_client::game::world_update::Game<'_>::flush_immediate_meshes"
+kind = "BEFORE_CALL"
+selector = "self.streaming.mesh_immediate"
+require = 1
+ordinal = 0
+helper = "src/mixins/hide_immediate.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "show_immediate"
+target = "horizon_client::game::world_update::Game<'_>::flush_immediate_meshes"
+kind = "AFTER_ASSIGN"
+selector = "self.streaming.mesh_immediate"
+require = 1
+ordinal = 0
+helper = "src/mixins/show_immediate.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.module]]
+id = "draw_side"
+file = "crates/horizon-client/src/game/blocks/moving_pistons.rs"
+name = "mpa_draw"
+source = "src/draw_side.rs"
+
+[[native.mixin]]
+id = "draw"
+target = "horizon_client::game::moving_pistons::Game<'_>::moving_piston_geometry"
+kind = "RETURN"
+helper = "src/mixins/draw.rs"
+bindings = [
+  { name = "value", ty = "()", value = "$value" },
+  { name = "game", ty = "&Game<'_>", value = "self" },
+  { name = "camera", ty = "glam::DVec3", value = "camera" },
+  { name = "alpha", ty = "f64", value = "alpha" },
+  { name = "out", ty = "&mut Vec<horizon_client_render::render_geometry::Vertex>", value = "&mut *out" },
+]
+
+[[native.mixin]]
+id = "broke"
+target = "horizon_client::game::remote::break_prediction::Game<'_>::predict_break"
+kind = "HEAD"
+helper = "src/mixins/broke.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+]
+
+[[native.mixin]]
+id = "placed"
+target = "horizon_client::game::remote::use_prediction::Game<'_>::predict_place_body"
+kind = "HEAD"
+helper = "src/mixins/placed.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "pos", ty = "&horizon_core::position::BlockPos", value = "pos" },
+]
+
+[[native.mixin]]
+id = "cracks"
+target = "horizon_client::game::Game<'_>::entity_geometry"
+kind = "WRAP_OPERATION"
+selector = "horizon_client::breaking::geometry"
+require = 1
+ordinal = 0
+helper = "src/mixins/cracks.rs"
+bindings = [
+  { name = "model", ty = "&horizon_client::models::catalog::BakedModel", value = "$arg0" },
+  { name = "origin", ty = "glam::Vec3", value = "$arg1" },
+  { name = "translucent", ty = "bool", value = "$arg2" },
+  { name = "stage", ty = "horizon_client::breaking::CrackSprite", value = "$arg3" },
+  { name = "out", ty = "&mut Vec<horizon_client_render::render_geometry::Vertex>", value = "$arg4" },
+  { name = "operation", ty = "impl FnOnce(&horizon_client::models::catalog::BakedModel, glam::Vec3, bool, horizon_client::breaking::CrackSprite, &mut Vec<horizon_client_render::render_geometry::Vertex>) -> ()", value = "$operation" },
+]
+
+[[native.module]]
+id = "held"
+file = "crates/horizon-client/src/game/interface/frame_geometry.rs"
+name = "aa"
+source = "src/held.rs"
+
+[[native.mixin]]
+id = "held_arm"
+target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
+kind = "BEFORE_CALL"
+selector = "self.resolve_item_in_hand"
+require = 1
+ordinal = 0
+helper = "src/mixins/held_arm.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "left", ty = "bool", value = "$local:left:0" },
+  { name = "inverse_height", ty = "f32", value = "$local:inverse_height:0" },
+  { name = "attack", ty = "f32", value = "$local:attack:0" },
+  { name = "using", ty = "bool", value = "$local:using:0" },
+  { name = "to_world", ty = "glam::Mat4", value = "$local:to_world:1" },
+  { name = "partial", ty = "f32", value = "$local:a:0" },
+  { name = "light", ty = "u32", value = "$local:packed:0" },
+  { name = "out", ty = "&mut Vec<horizon_client_render::render_geometry::Vertex>", value = "$local_mut:out:0" },
+  { name = "runs", ty = "&mut Vec<(u32, i32)>", value = "$local_mut:runs:0" },
+]
+
+[[native.mixin]]
+id = "line"
+target = "horizon_client::game::fishing::Game<'_>::fishing_line"
+kind = "OVERWRITE"
+fingerprint = "6417a9aa65a228eb06895950a7358c9d1e96254ed9e46fba085fde6ed4362e67"
+helper = "src/mixins/line.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "self" },
+  { name = "alpha", ty = "f64", value = "alpha" },
+  { name = "size", ty = "[u32; 2]", value = "size" },
+]

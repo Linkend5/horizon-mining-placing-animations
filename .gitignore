@@ -1,0 +1,6 @@
+decompiled_mod/
+target/
+.horizon/
+.superpowers/
+docs/
+__pycache__/
