@@ -16,6 +16,7 @@ pub struct Hand {
 pub fn draw(
     game: &super::Game<'_>,
     hand: Hand,
+    view: glam::Mat4,
     frame: glam::Mat4,
     item: &str,
     bounds: (Vec3, Vec3),
@@ -27,7 +28,16 @@ pub fn draw(
         let (lo, hi) = bounds;
         Vec3::from_array(motion::grip(item, lo.to_array(), hi.to_array(), hand.left))
     };
-    arm(game, hand, frame, grip, out, runs);
+    // The arm goes where the grip goes but keeps pointing ahead: turned with a
+    // swung or eaten item it shows its end as a huge block.
+    let fist = view.inverse().transform_point3(frame.transform_point3(grip));
+    arm(game, hand, view, fist, out, runs);
+}
+
+/// The view the arms are drawn in: the game's hand sway, without what either
+/// hand does, so one hand's movement never moves the other.
+pub fn view(game: &super::Game<'_>, partial: f32) -> glam::Mat4 {
+    game.sway.to_world(partial, &game.view)
 }
 
 /// Whether the item in hand `off` is one that is eaten or drunk.

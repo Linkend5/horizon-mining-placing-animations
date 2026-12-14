@@ -3,7 +3,6 @@ fn aa_other_arm(
     game: &Game<'_>,
     left: bool,
     attack: f32,
-    to_world: glam::Mat4,
     partial: f32,
     light: u32,
     out: &mut Vec<horizon_client_render::render_geometry::Vertex>,
@@ -17,6 +16,6 @@ fn aa_other_arm(
             partial,
             light,
         };
-        crate::game::frame_geometry::aa::draw_empty(game, other, to_world, out, runs);
+        crate::game::frame_geometry::aa::draw_empty(game, other, crate::game::frame_geometry::aa::view(game, partial), out, runs);
     }
 }

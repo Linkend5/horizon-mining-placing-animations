@@ -7,7 +7,6 @@ fn aa_held_arm(
     attack: f32,
     using: bool,
     frame: glam::Mat4,
-    to_world: glam::Mat4,
     partial: f32,
     light: u32,
     state: &horizon_client::item_render::ItemRenderState,
@@ -33,6 +32,7 @@ fn aa_held_arm(
         crate::game::frame_geometry::aa::draw(
             game,
             hand,
+            crate::game::frame_geometry::aa::view(game, partial),
             frame,
             item,
             state.bounding_box(),
@@ -48,7 +48,7 @@ fn aa_held_arm(
                 partial,
                 light,
             };
-            crate::game::frame_geometry::aa::draw_empty(game, other, to_world, out, runs);
+            crate::game::frame_geometry::aa::draw_empty(game, other, crate::game::frame_geometry::aa::view(game, partial), out, runs);
         }
     }
 }
