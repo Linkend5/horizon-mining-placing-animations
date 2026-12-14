@@ -29,6 +29,8 @@ Dos mods para [Horizon](https://github.com/horizon-rust/horizon), Minecraft 26.3
 | Todos los bloques | Puertas, camas, cofres, carteles, flores... |
 | Mano | El objeto flota, golpea, empuja y entra desde el lado al cambiarlo |
 | Brazos | Los dos a la vista, sujetando lo que llevas |
+| Movimiento | Se balancean al andar y correr, y acompañan saltos y caídas |
+| Puños y comida | Golpes alternos sin nada en las manos; el brazo sigue a la comida |
 | Tercera persona | Posturas al picar, colocar y llevar espada |
 | Caña de pescar | El sedal sigue a la caña animada |
 

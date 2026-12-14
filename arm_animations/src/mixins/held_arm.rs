@@ -1,11 +1,12 @@
-// Draws the arm under a held item. Not while the item is in use: eating, drawing
-// a bow and the like keep the game's look.
+// Draws the arm under a held item. Food and drinks keep it while taken; other
+// uses, such as drawing a bow, keep the game's look.
 fn aa_held_arm(
     game: &Game<'_>,
     left: bool,
     inverse_height: f32,
     attack: f32,
     using: bool,
+    frame: glam::Mat4,
     to_world: glam::Mat4,
     partial: f32,
     light: u32,
@@ -13,7 +14,12 @@ fn aa_held_arm(
     out: &mut Vec<horizon_client_render::render_geometry::Vertex>,
     runs: &mut Vec<(u32, i32)>,
 ) {
-    if !using {
+    // Food keeps its arm on the way to the mouth; a drawn bow and the like
+    // keep the game's look.
+    let off = left != game.settings.main_hand_left;
+    let eating = using && crate::game::frame_geometry::aa::eats(game, off);
+    mod_arm_animations::arms::eating(eating);
+    if !using || eating {
         let hand = crate::game::frame_geometry::aa::Hand {
             left,
             inverse_height,
@@ -22,13 +28,12 @@ fn aa_held_arm(
             light,
         };
         // The game's `stack` comes from a `let ... else`, which a mixin can't read.
-        let off = left != game.settings.main_hand_left;
         let items = game.visible_hand_items();
         let item = items[usize::from(off)].as_ref().map_or("", |s| &*s.item);
         crate::game::frame_geometry::aa::draw(
             game,
             hand,
-            to_world,
+            frame,
             item,
             state.bounding_box(),
             out,

@@ -1,6 +1,5 @@
 // A support module inside `horizon_client::game::frame_geometry`: the player's
 // arm reaching to a held item, in its own run ahead of the item's.
-use horizon_client::first_person::{ItemPose, item_pose};
 use horizon_client_render::render_geometry::Vertex;
 use glam::Vec3;
 use mod_arm_animations::motion;
@@ -17,7 +16,7 @@ pub struct Hand {
 pub fn draw(
     game: &super::Game<'_>,
     hand: Hand,
-    to_world: glam::Mat4,
+    frame: glam::Mat4,
     item: &str,
     bounds: (Vec3, Vec3),
     out: &mut Vec<Vertex>,
@@ -28,8 +27,19 @@ pub fn draw(
         let (lo, hi) = bounds;
         Vec3::from_array(motion::grip(item, lo.to_array(), hi.to_array(), hand.left))
     };
-    let frame = item_pose(hand.left, hand.inverse_height, hand.attack, ItemPose::Swing);
-    arm(game, hand, to_world * frame, grip, out, runs);
+    arm(game, hand, frame, grip, out, runs);
+}
+
+/// Whether the item in hand `off` is one that is eaten or drunk.
+pub fn eats(game: &super::Game<'_>, off: bool) -> bool {
+    use horizon_core::use_animation::UseAnimation;
+    let items = game.visible_hand_items();
+    items[usize::from(off)].as_ref().is_some_and(|stack| {
+        matches!(
+            game.item_use_state(stack).animation(),
+            UseAnimation::Eat | UseAnimation::Drink
+        )
+    })
 }
 
 /// The arm of an empty hand, ahead of the eye.
@@ -40,7 +50,8 @@ pub fn draw_empty(
     out: &mut Vec<Vertex>,
     runs: &mut Vec<(u32, i32)>,
 ) {
-    let fist = Vec3::from_array(motion::arm_fist(hand.left, hand.attack, hand.inverse_height));
+    let fist = Vec3::from_array(motion::arm_fist(hand.left, hand.attack, hand.inverse_height))
+        + Vec3::from_array(mod_arm_animations::arms::sway(hand.left));
     arm(game, hand, to_world, fist, out, runs);
 }
 

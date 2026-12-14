@@ -1,8 +1,9 @@
 //! First-person hand and third-person arm animations of the hands.
 use mod_api::*;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
-use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 
+use crate::gait::{Gait, Punches};
 use crate::motion::{self, ArmKind};
 
 /// Ticks a dig or a placement keeps its pose after it was last seen.
@@ -33,6 +34,39 @@ fn active(until: &AtomicU64) -> bool {
 
 fn keep(until: &AtomicU64, ticks: u64) {
     until.store(TICKS.load(Ordering::Relaxed) + ticks, Ordering::Relaxed);
+}
+
+static GAIT: Mutex<Gait> = Mutex::new(Gait::new());
+static PUNCHES: Mutex<Punches> = Mutex::new(Punches::new());
+/// Set while the last frame drew food or a drink being taken.
+static EATING: AtomicBool = AtomicBool::new(false);
+
+fn gait() -> MutexGuard<'static, Gait> {
+    GAIT.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn punches() -> MutexGuard<'static, Punches> {
+    PUNCHES.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// The player moved `step` blocks in the current tick.
+pub fn walked(partial: f32, step: [f32; 3]) {
+    let [x, y, z] = step;
+    gait().update(seconds(partial), x.hypot(z), y);
+}
+
+/// What the body's movement adds to a hand's place.
+pub fn sway(left: bool) -> [f32; 3] {
+    gait().sway(left)
+}
+
+/// The swings of the empty main arm and of the other one.
+pub fn fists(attack: f32, both_bare: bool) -> (f32, f32) {
+    punches().split(attack, both_bare)
+}
+
+pub fn eating(now: bool) {
+    EATING.store(now, Ordering::Relaxed);
 }
 
 /// The tools, weapons, map and fishing rod, resolved at registration: the API gives no name
@@ -122,8 +156,11 @@ pub fn render_hand(event: &mut RenderHandEvent<'_, '_>) {
     // The off hand is on the other side.
     let left = matches!(render.hand, Hand::Off);
     let since = since_change(left, render.stack.map(|s| s.item()), render.partial);
-    // The empty arm keeps the game's own movement.
+    // The empty arm is posed by the game side.
     let Some(stack) = render.stack else {
+        if !left {
+            punches().update(render.swing);
+        }
         return;
     };
     let style = motion::style(name(stack));
@@ -144,8 +181,13 @@ pub fn render_hand(event: &mut RenderHandEvent<'_, '_>) {
     let mut moved = motion::translation_about([side, -0.52, -0.72], &pose);
     // A map fills the view where the game puts it.
     if name(stack) != "minecraft:filled_map" {
-        let reach = motion::reach(left);
-        moved = std::array::from_fn(|i| moved[i] + reach[i]);
+        // Food on its way to the mouth is not pushed past it.
+        let mut reach = motion::reach(left);
+        if EATING.load(Ordering::Relaxed) {
+            reach[0] = 0.0;
+        }
+        let sway = sway(left);
+        moved = std::array::from_fn(|i| moved[i] + reach[i] + sway[i]);
     }
     for (axis, value) in moved.into_iter().enumerate() {
         render.translation[axis] += value;

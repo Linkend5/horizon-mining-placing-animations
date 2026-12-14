@@ -2,6 +2,7 @@
 fn aa_other_arm(
     game: &Game<'_>,
     left: bool,
+    attack: f32,
     to_world: glam::Mat4,
     partial: f32,
     light: u32,
@@ -12,7 +13,7 @@ fn aa_other_arm(
         let other = crate::game::frame_geometry::aa::Hand {
             left: !left,
             inverse_height: 0.0,
-            attack: 0.0,
+            attack: mod_arm_animations::arms::fists(attack, true).1,
             partial,
             light,
         };

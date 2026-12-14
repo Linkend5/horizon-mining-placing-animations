@@ -13,6 +13,10 @@ mod library_tests;
 
 #[path = "../../arm_animations/src/motion.rs"]
 mod motion;
+#[path = "../../arm_animations/src/gait.rs"]
+mod gait;
+#[cfg(test)]
+mod gait_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

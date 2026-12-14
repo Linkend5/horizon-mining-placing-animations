@@ -35,6 +35,7 @@ bindings = [
   { name = "inverse_height", ty = "f32", value = "$local:inverse_height:0" },
   { name = "attack", ty = "f32", value = "$local:attack:0" },
   { name = "using", ty = "bool", value = "$local:using:0" },
+  { name = "frame", ty = "glam::Mat4", value = "$local:m:1" },
   { name = "to_world", ty = "glam::Mat4", value = "$local:to_world:1" },
   { name = "partial", ty = "f32", value = "$local:a:0" },
   { name = "light", ty = "u32", value = "$local:packed:0" },
@@ -66,6 +67,7 @@ ordinal = 0
 helper = "src/mixins/empty_pose.rs"
 bindings = [
   { name = "value", ty = "glam::Mat4", value = "$value" },
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
   { name = "left", ty = "bool", value = "$local:left:0" },
   { name = "inverse_height", ty = "f32", value = "$local:inverse_height:0" },
   { name = "attack", ty = "f32", value = "$local:attack:0" },
@@ -82,9 +84,20 @@ helper = "src/mixins/other_arm.rs"
 bindings = [
   { name = "game", ty = "&Game<'_>", value = "&*self" },
   { name = "left", ty = "bool", value = "$local:left:0" },
+  { name = "attack", ty = "f32", value = "$local:attack:0" },
   { name = "to_world", ty = "glam::Mat4", value = "$local:to_world:1" },
   { name = "partial", ty = "f32", value = "$local:a:0" },
   { name = "light", ty = "u32", value = "$local:packed:0" },
   { name = "out", ty = "&mut Vec<horizon_client_render::render_geometry::Vertex>", value = "$local_mut:out:0" },
   { name = "runs", ty = "&mut Vec<(u32, i32)>", value = "$local_mut:runs:0" },
+]
+
+[[native.mixin]]
+id = "sample"
+target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
+kind = "HEAD"
+helper = "src/mixins/sample.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "alpha", ty = "f64", value = "alpha" },
 ]

@@ -2,6 +2,7 @@
 use mod_api::*;
 
 pub mod arms;
+pub mod gait;
 pub mod motion;
 
 #[derive(Default)]
