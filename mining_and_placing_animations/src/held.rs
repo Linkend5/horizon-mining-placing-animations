@@ -24,24 +24,55 @@ pub fn draw(
     runs: &mut Vec<(u32, i32)>,
 ) {
     use glam::{Mat4, Quat};
-    if game.own_invisible() {
-        return;
-    }
-    let side = if hand.left { -1.0 } else { 1.0 };
+    let grip = {
+        let (lo, hi) = bounds;
+        Vec3::from_array(motion::grip(item, lo.to_array(), hi.to_array(), hand.left))
+    };
+    let frame = item_pose(hand.left, hand.inverse_height, hand.attack, ItemPose::Swing);
+    arm(game, hand, to_world * frame, grip, out, runs);
+}
+
+/// The arm of an empty hand, ahead of the eye.
+pub fn draw_empty(
+    game: &super::Game<'_>,
+    hand: Hand,
+    to_world: glam::Mat4,
+    out: &mut Vec<Vertex>,
+    runs: &mut Vec<(u32, i32)>,
+) {
+    let fist = Vec3::from_array(motion::arm_fist(hand.left, hand.attack, hand.inverse_height));
+    arm(game, hand, to_world, fist, out, runs);
+}
+
+/// The matrix that puts the game's arm model with its fist at `at` in `frame`.
+pub fn pose(left: bool, at: Vec3) -> glam::Mat4 {
+    use glam::{Mat4, Quat};
+    let side = if left { -1.0 } else { 1.0 };
     // The arm model's own place: its pivot and its slight turn outwards.
     let model = Mat4::from_translation(Vec3::new(side * -5.0 / 16.0, 2.0 / 16.0, 0.0))
         * Mat4::from_rotation_z(side * 0.1);
     let fist = model.transform_point3(Vec3::new(side * -1.0 / 16.0, 10.0 / 16.0, 0.0));
     let along = model.transform_vector3(Vec3::Y).normalize();
-    // Measured from the item: where the fist goes, the arm from below right.
-    let (lo, hi) = bounds;
-    let grip = Vec3::from_array(motion::grip(item, lo.to_array(), hi.to_array(), hand.left));
-    let shoulder = Vec3::new(side * 0.45, -0.35, 0.3).normalize();
-    let arm = item_pose(hand.left, hand.inverse_height, hand.attack, ItemPose::Swing)
-        * Mat4::from_translation(grip)
-        * Mat4::from_quat(Quat::from_rotation_arc(along, -shoulder))
-        * Mat4::from_scale(Vec3::splat(0.8))
-        * Mat4::from_translation(-fist);
+    let [x, y, z] = motion::ARM_BACK;
+    let back = Vec3::new(side * x, y, z).normalize();
+    Mat4::from_translation(at)
+        * Mat4::from_quat(Quat::from_rotation_arc(along, -back))
+        * Mat4::from_scale(Vec3::splat(0.9))
+        * Mat4::from_translation(-fist)
+}
+
+fn arm(
+    game: &super::Game<'_>,
+    hand: Hand,
+    frame: glam::Mat4,
+    at: Vec3,
+    out: &mut Vec<Vertex>,
+    runs: &mut Vec<(u32, i32)>,
+) {
+    if game.own_invisible() {
+        return;
+    }
     runs.push((out.len() as u32, 0));
-    game.first_person_arm(hand.left, to_world * arm, hand.light, hand.partial, out);
+    let m = frame * pose(hand.left, at);
+    game.first_person_arm(hand.left, m, hand.light, hand.partial, out);
 }

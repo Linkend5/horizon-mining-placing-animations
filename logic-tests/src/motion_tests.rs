@@ -1,5 +1,5 @@
 use crate::motion::{
-    ArmKind, Pose, SWITCH, Style, arm_angles, entrance, grip, hand_pose, style, translation_about,
+    ArmKind, Pose, SWITCH, Style, arm_angles, arm_fist, entrance, grip, reach, hand_pose, style, translation_about,
 };
 
 const PI: f32 = std::f32::consts::PI;
@@ -189,4 +189,30 @@ fn anything_else_is_held_from_under_its_middle() {
     close(r[1], 0.08);
     close(r[2], -0.1);
     close(grip("minecraft:lantern", lo, hi, true)[0], 0.07);
+}
+
+#[test]
+fn an_empty_arm_reaches_ahead_from_its_lower_corner() {
+    let (r, l) = (arm_fist(false, 0.0, 0.0), arm_fist(true, 0.0, 0.0));
+    assert!(r[0] > 0.2 && r[1] < -0.4 && r[2] < -0.7);
+    close(l[0], -r[0]);
+    close(l[1], r[1]);
+    close(l[2], r[2]);
+}
+
+#[test]
+fn a_punch_goes_forward_and_inwards_and_a_lowered_arm_drops() {
+    let rest = arm_fist(false, 0.0, 0.0);
+    let punch = arm_fist(false, 0.5, 0.0);
+    assert!(punch[2] < rest[2] - 0.2 && punch[0] < rest[0] - 0.1);
+    assert!(arm_fist(false, 0.0, 1.0)[1] < rest[1] - 0.5);
+}
+
+#[test]
+fn a_held_item_moves_ahead_and_inwards_on_either_side() {
+    let (r, l) = (reach(false), reach(true));
+    assert!(r[0] < 0.0 && r[2] < -0.2);
+    close(l[0], -r[0]);
+    close(l[1], r[1]);
+    close(l[2], r[2]);
 }

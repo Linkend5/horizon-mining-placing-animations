@@ -8,9 +8,6 @@ use crate::motion::{self, ArmKind};
 /// Ticks a dig or a placement keeps its pose after it was last seen.
 const MINE_TICKS: u64 = 4;
 const PLACE_TICKS: u64 = 5;
-/// Held items sit higher and further than the game puts them, so that the
-/// hand holding them is on screen.
-const LIFT: [f32; 3] = [0.0, 0.3, -0.14];
 
 static TICKS: AtomicU64 = AtomicU64::new(0);
 static MINING_UNTIL: AtomicU64 = AtomicU64::new(0);
@@ -147,7 +144,8 @@ pub fn render_hand(event: &mut RenderHandEvent<'_, '_>) {
     let mut moved = motion::translation_about([side, -0.52, -0.72], &pose);
     // A map fills the view where the game puts it.
     if name(stack) != "minecraft:filled_map" {
-        moved = std::array::from_fn(|i| moved[i] + LIFT[i]);
+        let reach = motion::reach(left);
+        moved = std::array::from_fn(|i| moved[i] + reach[i]);
     }
     for (axis, value) in moved.into_iter().enumerate() {
         render.translation[axis] += value;

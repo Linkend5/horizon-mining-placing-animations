@@ -57,6 +57,27 @@ pub fn hand_pose(style: Style, swing: f32, equip: f32, seconds: f32, left: bool)
     Pose { offset, rotation }
 }
 
+/// From a fist back along its arm, for the right one (the left mirrors x). The
+/// arm comes up from a lower corner of the view and points ahead.
+pub const ARM_BACK: [f32; 3] = [0.08, -0.35, 0.6];
+
+/// Where an empty hand's fist is, in view space.
+pub fn arm_fist(left: bool, swing: f32, equip: f32) -> [f32; 3] {
+    let side = if left { -1.0 } else { 1.0 };
+    let k = (swing * PI).sin();
+    [
+        side * (0.36 - 0.15 * k),
+        -0.5 + 0.1 * k - 0.6 * equip,
+        -0.9 - 0.3 * k,
+    ]
+}
+
+/// How far a held item is moved from the game's place to sit at the arm's end.
+pub fn reach(left: bool) -> [f32; 3] {
+    let side = if left { -1.0 } else { 1.0 };
+    [-side * 0.16, 0.3, -0.23]
+}
+
 /// Where the fist goes, in the space the game holds an item in, for an item
 /// that fills `lo` to `hi` there.
 pub fn grip(item: &str, lo: [f32; 3], hi: [f32; 3], left: bool) -> [f32; 3] {

@@ -34,5 +34,16 @@ fn aa_held_arm(
             out,
             runs,
         );
+        // Both arms stay in view: the off hand's too while it holds nothing.
+        if !off && items[1].is_none() {
+            let other = crate::game::frame_geometry::aa::Hand {
+                left: !left,
+                inverse_height: 0.0,
+                attack: 0.0,
+                partial,
+                light,
+            };
+            crate::game::frame_geometry::aa::draw_empty(game, other, to_world, out, runs);
+        }
     }
 }
