@@ -6,6 +6,10 @@ mod anim;
 mod manager;
 #[path = "../../mining_and_placing_animations/src/rules.rs"]
 mod rules;
+#[path = "../../mining_and_placing_animations/src/library.rs"]
+mod library;
+#[cfg(test)]
+mod library_tests;
 
 #[path = "../../mining_and_placing_animations/src/motion.rs"]
 mod motion;

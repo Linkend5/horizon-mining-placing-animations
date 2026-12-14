@@ -3,6 +3,7 @@ use mod_api::*;
 
 pub mod anim;
 pub mod arms;
+pub mod library;
 pub mod manager;
 pub mod motion;
 pub mod rules;

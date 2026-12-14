@@ -1,15 +1,10 @@
 //! State shared by the mod's hooks and the code it adds to the game.
 use crate::anim::Animation;
+use crate::library::Library;
 use crate::manager::Manager;
-use crate::rules::{Config, Kind};
+use crate::rules::Kind;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
-
-macro_rules! asset {
-    ($($path:tt),+) => {
-        include_bytes!(concat!("../assets/mining_and_placing_animations/", $($path),+)) as &[u8]
-    };
-}
 
 /// A cell as it was before the mesher was shown something else in it.
 #[derive(Clone, Copy, Debug)]
@@ -26,40 +21,7 @@ static SAVED: Mutex<Vec<Saved>> = Mutex::new(Vec::new());
 static DIMENSION: Mutex<&str> = Mutex::new("");
 static ARMED: AtomicBool = AtomicBool::new(false);
 
-static CONFIG: LazyLock<Config> = LazyLock::new(|| {
-    Config::from_json(asset!("animations_config/config.json")).unwrap_or_else(|e| {
-        eprintln!("mining_and_placing_animations: config.json: {e}");
-        Config::default()
-    })
-});
-
-static ANIMATIONS: LazyLock<Vec<(&str, Arc<Animation>)>> = LazyLock::new(|| {
-    macro_rules! named {
-        ($($name:literal),*) => {
-            [$((
-                concat!("mining_and_placing_animations:animations/", $name),
-                asset!("animations/", $name, ".json"),
-            )),*]
-        };
-    }
-    named!(
-        "default_mining_animation",
-        "default_placing_animation",
-        "slab_mining_animation",
-        "slab_placing_animation",
-        "banner_mining_animation",
-        "banner_placing_animation"
-    )
-    .into_iter()
-    .filter_map(|(id, bytes)| match Animation::from_json(bytes) {
-        Ok(animation) => Some((id, Arc::new(animation))),
-        Err(e) => {
-            eprintln!("mining_and_placing_animations: {id}: {e}");
-            None
-        }
-    })
-    .collect()
-});
+static LIBRARY: Mutex<Option<Arc<Library>>> = Mutex::new(None);
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
@@ -69,17 +31,19 @@ pub fn manager() -> MutexGuard<'static, Manager> {
     lock(&MANAGER)
 }
 
+/// Reads the animations again, from the resource packs through `read`.
+pub fn reload(read: &dyn Fn(&str) -> Option<Vec<u8>>) {
+    *lock(&LIBRARY) = Some(Arc::new(Library::load(read)));
+}
+
 /// The animation `block` (`minecraft:stone`) gets, if any.
 pub fn animation(
     kind: Kind,
     block: &str,
     in_tag: &dyn Fn(&str, &str) -> bool,
 ) -> Option<Arc<Animation>> {
-    let id = CONFIG.animation_id(kind, block, in_tag)?;
-    ANIMATIONS
-        .iter()
-        .find(|(name, _)| *name == id)
-        .map(|(_, animation)| animation.clone())
+    let library = lock(&LIBRARY).clone()?;
+    library.animation(kind, block, in_tag)
 }
 
 /// True when the player is in another dimension than the last time.

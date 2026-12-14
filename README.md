@@ -30,6 +30,13 @@ Un mod para [Horizon](https://github.com/horizon-rust/horizon), Minecraft 26.3 r
 | Tercera persona | Posturas al picar, colocar y llevar espada |
 | Caña de pescar | El sedal sigue a la caña animada |
 
+## Cambiar las animaciones
+
+Como en el mod original, un paquete de recursos puede cambiarlas:
+
+- `assets/mining_and_placing_animations/animations_config.json`: qué bloques usan cada animación. Con `{}` se apagan las de bloques.
+- `assets/<espacio>/animations/<nombre>.json`: las animaciones.
+
 ## Sirve para servidores
 
 Es **solo visual**: no manda nada al servidor ni cambia el mundo. En Horizon los mods de cliente no impiden entrar a un servidor. Aun así, respeta las normas de cada servidor. Los demás jugadores no ven tus animaciones.
@@ -64,7 +71,6 @@ Limitaciones conocidas:
 
 - Las grietas de cofres, camas y carteles no se mueven
 - El contorno animado ignora el color personalizado y el alto contraste
-- Las animaciones todavía no se pueden cambiar con paquetes de recursos
 - Las posturas de picar y colocar solo se ven en tu personaje
 
 ## Ayuda

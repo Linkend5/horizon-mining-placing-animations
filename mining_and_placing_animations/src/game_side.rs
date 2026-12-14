@@ -8,7 +8,8 @@ use horizon_world::registry::BlockStateId;
 use mod_mining_and_placing_animations::manager::Manager;
 use mod_mining_and_placing_animations::rules::{self, Kind};
 use mod_mining_and_placing_animations::shared;
-use std::sync::Arc;
+use horizon_assets::resource_source::ResourceSource;
+use std::sync::{Arc, Mutex};
 
 /// What a hidden cell is drawn as: water stays water.
 fn replacement(game: &super::Game<'_>, state: BlockStateId) -> BlockStateId {
@@ -104,8 +105,23 @@ fn name<'a>(game: &'a super::Game<'_>, state: u32) -> Option<&'a str> {
     Some(&state.name)
 }
 
+/// The resource files the animations were last read from.
+static SOURCE: Mutex<Option<ResourceSource>> = Mutex::new(None);
+
+/// A resource reload opens a new source.
+fn reload(game: &super::Game<'_>) {
+    let source = &game.pack.source;
+    let mut read = SOURCE.lock().unwrap_or_else(|e| e.into_inner());
+    if read.as_ref() == Some(source) {
+        return;
+    }
+    shared::reload(&|name| source.read(name).ok());
+    *read = Some(source.clone());
+}
+
 /// Drops the animations whose block is gone, and starts the requested ones.
 fn update(game: &super::Game<'_>, manager: &mut Manager) {
+    reload(game);
     if shared::entered(game.dim.id()) {
         manager.clear();
     }

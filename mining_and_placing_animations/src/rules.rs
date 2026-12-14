@@ -71,6 +71,18 @@ impl Config {
         })
     }
 
+    /// Every animation the file names.
+    pub fn ids(&self) -> Vec<String> {
+        let mut ids: Vec<String> = [&self.mining, &self.placing]
+            .into_iter()
+            .flat_map(|t| t.specific.iter().map(|(_, id)| id).chain(&t.global))
+            .cloned()
+            .collect();
+        ids.sort();
+        ids.dedup();
+        ids
+    }
+
     /// Every tag the file names, without `#`.
     pub fn tags(&self) -> Vec<String> {
         let mut tags: Vec<String> = [&self.mining, &self.placing]
